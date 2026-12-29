@@ -37,7 +37,7 @@ input{width:100%;margin-top:10px;padding:14px;border-radius:14px;border:1px soli
 .doll{transition:transform 1s ease}
 .bob{animation:bob 1.6s ease-in-out infinite}
 .bob.late{animation-delay:-.8s}
-@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes bob{50%{transform:translateY(-2px)}}
 .blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .fly{animation:fly 2.4s ease-out infinite;opacity:0}
@@ -54,11 +54,7 @@ input{width:100%;margin-top:10px;padding:14px;border-radius:14px;border:1px soli
 .toast{font-size:.85rem;color:var(--gold);min-height:1.4em;margin-top:8px}
 .pulse{animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.35}}
-.wave{animation:wave 1.8s ease-in-out infinite}
-@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}
 .enterL{animation:enterL 1.3s ease-out both}.enterR{animation:enterR 1.3s ease-out both}
 @keyframes enterL{from{transform:translateX(-130px)}}
 @keyframes enterR{from{transform:translateX(130px)}}
-.enterL .leg,.enterR .leg{animation:step .32s ease-in-out 4 alternate}.enterL .leg.two,.enterR .leg.two{animation-direction:alternate-reverse}
-@keyframes step{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fly{opacity:1}}
