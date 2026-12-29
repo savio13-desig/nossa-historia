@@ -93,7 +93,7 @@
     var c=CHAPTERS[step], who=solo?(picks.savio[step]==null?"savio":"nathy"):me;
     var done=both(step);
     var html=header()+'<p class="script">'+c.tag+'</p><h2>'+c.title+'</h2>'+
-      '<div class="stage" style="margin-top:8px">'+scene(c.scene, done&&picks.savio[step]===picks.nathy[step]?'abraco':c.pose, c.say)+'</div>'+
+      '<div class="stage" style="margin-top:8px">'+scene(c.scene, done&&picks.savio[step]===picks.nathy[step]?'abraco':c.pose, c.say, app.dataset.step!==String(step))+'</div>'+
       '<p class="story">'+c.story+'</p>';
     if(done){
       var same=picks.savio[step]===picks.nathy[step];

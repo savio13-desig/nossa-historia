@@ -1,7 +1,7 @@
 /* Bonequinhos e cenários desenhados em SVG (arte própria). Palco: 360 x 240. */
 var LOOK = {
-  savio:{skin:"#c98d66", hair:"#2a1710", shirt:"#1d1b22", pants:"#2d3550"},
-  nathy:{skin:"#a8704c", hair:"#1a0e0b", shirt:"#f1e6da", pants:"#3b4a6b"}
+  savio:{skin:"#d39a72", shade:"#b97f58", hair:"#2b1a12", shine:"#6b4633", shirt:"#211f27", pants:"#33405f", lip:"#a5524c"},
+  nathy:{skin:"#b27750", shade:"#94603e", hair:"#1d100c", shine:"#6a4332", shirt:"#f4ead9", pants:"#46628f", lip:"#c4566a"}
 };
 
 function circle(x,y,r,f,extra){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" '+(extra||'')+'/>';}
@@ -9,36 +9,91 @@ function rect(x,y,w,h,f,r,extra){return '<rect x="'+x+'" y="'+y+'" width="'+w+'"
 function path(d,f,extra){return '<path d="'+d+'" fill="'+f+'" '+(extra||'')+'/>';}
 function heart(x,y,s,f){return '<path transform="translate('+x+' '+y+') scale('+s+')" d="M0 6C-12-3-6-12 0-5C6-12 12-3 0 6Z" fill="'+f+'"/>';}
 
-/* origem do boneco = pés (0,0) */
-function doll(who, sit, hug){
-  var L=LOOK[who], n=who==="nathy", s="";
-  if(n){ /* cabelo longo cacheado, atrás */
-    for(var i=0;i<6;i++){ s+=circle(-24,-84+i*11,9,L.hair)+circle(24,-84+i*11,9,L.hair)+circle(-15,-80+i*11,8,L.hair)+circle(15,-80+i*11,8,L.hair); }
+function line(d,c,w,extra){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+(extra||'')+'/>';}
+function oval(x,y,rx,ry,f,extra){return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" '+(extra||'')+'/>';}
+
+/* braço saindo do ombro (x,y) até a mão (dx,dy) */
+function arm(L,x,y,dx,dy,wave){
+  var d="M0 0Q"+(dx*.75)+" "+(dy*.35)+" "+dx+" "+dy;
+  return '<g transform="translate('+x+' '+y+')"><g'+(wave?' class="wave"':'')+'>'+
+    line(d,L.skin,9.5)+circle(dx,dy,6,L.skin)+line("M0 0Q"+(dx*.3)+" "+(dy*.14)+" "+(dx*.4)+" "+(dy*.34),L.shirt,13)+'</g></g>';
+}
+
+/* origem do boneco = pés (0,0). inner: lado do parceiro (1 ou -1) */
+function doll(who, o){
+  var L=LOOK[who], n=who==="nathy", s="", inner=o.inner, k, i;
+
+  s+=oval(0,4,32,6,"#000",'opacity=".22"');
+
+  if(n){ /* cabelo comprido, atrás do corpo */
+    s+=path("M-30-100C-48-84-44-60-47-40C-40-28-26-30-22-44L22-44C26-30 40-28 47-40C44-60 48-84 30-100Z",L.hair);
+    for(k=-1;k<=1;k+=2) for(i=0;i<3;i++){
+      var x=k*(24+i*8), c="M"+x+" "+(-88+i*5)+"q"+(7*k)+" 8 0 15q"+(-7*k)+" 8 0 15q"+(7*k)+" 7 0 13";
+      s+=line(c,L.hair,9.5)+line(c,L.shine,1.6,'opacity=".7"');
+    }
   }
-  s+= sit ? rect(-16,-22,13,12,L.pants,5)+rect(3,-22,13,12,L.pants,5)+rect(-15,-14,11,16,L.pants,4)+rect(4,-14,11,16,L.pants,4)
-          : rect(-14,-26,12,26,L.pants,5)+rect(2,-26,12,26,L.pants,5);
-  s+=rect(-16,sit?0:-4,15,7,"#111",3)+rect(1,sit?0:-4,15,7,"#111",3);
-  var w=n?36:44;
-  s+=rect(-w/2,-58,w,38,L.shirt,13);
-  if(!n) s+=heart(10,-42,.8,"#d8364f");
-  /* braços */
-  var side = who==="savio"?1:-1;
-  s+=rect(-w/2-7,-54,9,28,L.skin,4.5,'transform="rotate(12 '+(-w/2)+' -52)"')+rect(w/2-2,-54,9,28,L.skin,4.5,'transform="rotate(-12 '+(w/2)+' -52)"');
-  if(hug) s+=rect(side>0?8:-44,-50,36,9,L.skin,4.5);
+
+  /* pernas e tênis */
+  [-8,8].forEach(function(x,j){
+    s+='<g transform="translate('+x+' -26)"><g class="leg'+(j?' two':'')+'">';
+    if(o.sit) s+=line("M0 2Q"+(x*.9)+" 4 "+(x*.9)+" 22",L.pants,13)+oval(x*.9,25,9,5.5,"#1b1a20")+line("M"+(x*.9-7)+" 29h14","#fff",2.4);
+    else s+=line("M0 2V20",L.pants,13)+oval(x*.15,23,9,5.5,"#1b1a20")+line("M"+(x*.15-7)+" 27h14","#fff",2.4);
+    s+='</g></g>';
+  });
+
+  /* braço de fora */
+  var w=n?17:22;
+  s+=arm(L,-inner*(w-4),-50,-inner*(o.wave?17:10),o.wave?-12:25,o.wave);
+
+  /* tronco */
+  s+= n ? path("M-15-58Q0-62 15-58Q20-40 21-22Q0-17-21-22Q-20-40-15-58Z",L.shirt)+line("M-8-58Q0-50 8-58","#d9b9a4",2)
+        : path("M-22-56Q0-64 22-56Q27-38 22-22Q0-17-22-22Q-27-38-22-56Z",L.shirt)+heart(9*-inner,-39,.95,"#e23e57");
+  s+=rect(-6,-62,12,9,L.shade,4);
+
+  /* braço do lado do parceiro */
+  var reach = o.pose==="abraco" ? [inner*24,4] : o.pose==="maos" ? [inner*22,17] : [inner*9,25];
+  s+=arm(L,inner*(w-4),-50,reach[0],reach[1],false);
+
   /* cabeça */
-  s+=circle(0,-78,23,L.skin);
-  if(n){
-    for(var k=-3;k<=3;k++) s+=circle(k*7.4,-97+Math.abs(k)*2.6,8,L.hair);
-    s+=circle(-22,-84,8,L.hair)+circle(22,-84,8,L.hair);
-  }else{
-    for(var j=-3;j<=3;j++) s+=circle(j*7,-97+Math.abs(j)*2.2,7,L.hair);
-    s+=path("M-22-76C-21-52 21-52 22-76C14-70 9-70 0-70C-9-70-14-70-22-76Z",L.hair);
-    s+=path("M-9-68Q0-73 9-68Q0-66-9-68Z",L.hair);
-    s+=path("M-17-54Q0-40 17-54","none",'stroke="#555" stroke-width="5" stroke-linecap="round"');
+  s+=circle(-28,-82,6,L.skin)+circle(28,-82,6,L.skin);
+  s+=n?path("M-28-90C-30-64-16-55 0-55C16-55 30-64 28-90C28-124-28-124-28-90Z",L.skin)
+      :path("M-29-90C-31-62-16-53 0-53C16-53 31-62 29-90C29-124-29-124-29-90Z",L.skin);
+
+  if(n){ s+=circle(-29,-74,2.6,"#f0c05a")+circle(29,-74,2.6,"#f0c05a"); }
+  else{ /* barba cheia */
+    s+=path("M-29-84C-31-58-17-48 0-48C17-48 31-58 29-84C25-74 20-69 12-72Q6-75 0-72Q-6-75-12-72C-20-69-25-74-29-84Z",L.hair);
+    s+=line("M-20-62l3 5M-9-56l2 5M9-56l-2 5M20-62l-3 5",L.shine,1.4,'opacity=".8"');
   }
-  s+='<g class="blink">'+circle(-8,-79,2.8,"#1a0d08")+circle(8,-79,2.8,"#1a0d08")+'</g>';
-  s+=path("M-6-66Q0-"+(n?60:63)+" 6-66","none",'stroke="#fff" stroke-width="2.6" stroke-linecap="round"');
-  s+=circle(-14,-71,3.5,"#e46a6a",'opacity=".45"')+circle(14,-71,3.5,"#e46a6a",'opacity=".45"');
+
+  /* rosto */
+  s+=line(n?"M-17-93q6-4 12-1M5-94q6-3 12 1":"M-18-94q6-3 13 0M5-94q7-3 13 0",L.hair,n?2.2:3.6);
+  s+='<g class="blink">';
+  [-11,11].forEach(function(x){
+    s+=oval(x,-83,4.6,5.6,"#1c0e08")+circle(x+1.6,-85.2,1.8,"#fff")+circle(x-1.6,-80.8,.8,"#fff");
+    if(n) s+=line("M"+(x+(x<0?-4:4))+" -87l"+(x<0?-3.5:3.5)+" -2.5","#1c0e08",1.8);
+  });
+  s+='</g>';
+  s+=oval(-19,-73,5,3.2,"#e8606a",'opacity=".42"')+oval(19,-73,5,3.2,"#e8606a",'opacity=".42"');
+  s+=line("M-2.5-76q2.5 2.5 5 0",L.shade,2);
+  if(n) s+=path("M-8-69Q0-67 8-69Q6-60 0-60Q-6-60-8-69Z",L.lip)+path("M-6.5-68.3Q0-66.8 6.5-68.3Q4-65 0-65Q-4-65-6.5-68.3Z","#fff");
+  else s+=path("M-9-66Q0-64 9-66Q7-57 0-57Q-7-57-9-66Z",L.lip)+path("M-7.5-65.3Q0-63.8 7.5-65.3Q5-61.5 0-61.5Q-5-61.5-7.5-65.3Z","#fff")+path("M-12-68Q-5-75 0-70Q5-75 12-68Q5-66 0-68Q-5-66-12-68Z",L.hair);
+
+  /* cabelo da frente */
+  if(n){
+    s+=path("M-30-84C-38-126 36-130 31-84C27-98 18-106 6-109C0-99-18-97-30-84Z",L.hair);
+    for(k=-1;k<=1;k+=2){
+      var f="M"+(k*27)+" -100q"+(8*k)+" 9 1 17q"+(-7*k)+" 8 1 16q"+(6*k)+" 7 0 13";
+      s+=line(f,L.hair,8)+line(f,L.shine,1.5);
+    }
+    s+=line("M-20-107q10-9 24-6M10-112q11 2 15 12",L.shine,2.4,'opacity=".8"');
+  }else{
+    s+=path("M-30-86C-34-108-24-116-12-116L14-116C28-114 34-104 30-86C28-96 24-100 18-101Q0-106-18-101C-24-100-28-96-30-86Z",L.hair);
+    [[-22,-106,8],[-12,-113,9],[0,-116,10],[12,-114,9],[22,-107,8],[-5,-108,8],[8,-107,8]].forEach(function(c){
+      s+=circle(c[0],c[1],c[2],L.hair)+line("M"+(c[0]-4)+" "+(c[1]-1)+"q3-5 8-2",L.shine,1.8);
+    });
+    /* fones no pescoço */
+    s+=line("M-19-52Q0-37 19-52","#565a66",4.5)+oval(-20,-55,6,8,"#2c2e36",'transform="rotate(-20 -20 -55)"')+oval(20,-55,6,8,"#2c2e36",'transform="rotate(20 20 -55)"');
+  }
   return s;
 }
 
@@ -78,12 +133,15 @@ var SCENES = {
     '<image href="assets/gatinho.webp" x="142" y="132" width="42" height="76"/><image href="assets/cachorrinho.webp" x="180" y="134" width="44" height="74"/>';}
 };
 
-function scene(name, pose, say){
+function scene(name, pose, say, enter){
   var sit = pose==="sentados", hug = pose==="abraco";
-  var y = sit?186:(name==="roda"?208:216), gap = hug?22:(name==="bicho"||name==="pc"?112:(sit?48:52));
+  var far = name==="pc"||name==="bicho";
+  var y = sit?186:(name==="roda"?206:214), gap = hug?27:(far?112:(sit?48:42));
+  var arms = hug?"abraco":(!far&&!sit?"maos":"solto");
   var out='<svg viewBox="0 0 360 240" role="img" aria-label="Savio e Nathy em cena">'+SCENES[name]();
   [["savio",-1,""],["nathy",1," late"]].forEach(function(p){
-    out+='<g transform="translate('+(180+p[1]*gap)+' '+y+')"><g class="bob'+p[2]+'">'+doll(p[0],sit,hug)+'</g></g>';
+    out+='<g transform="translate('+(180+p[1]*gap)+' '+y+') scale(1.06)"><g class="'+(enter?(p[1]<0?'enterL':'enterR'):'')+'"><g class="bob'+p[2]+'">'+
+      doll(p[0],{sit:sit,pose:arms,inner:-p[1],wave:p[0]==="nathy"&&!hug})+'</g></g></g>';
   });
   if(say){
     [["savio",92],["nathy",268]].forEach(function(p){
